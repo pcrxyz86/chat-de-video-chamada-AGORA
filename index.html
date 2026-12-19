@@ -72,7 +72,8 @@
       grid-template-columns: 1fr 1fr;
       gap: 0.75rem;
     }
-    #videos-grid.layout-remote-big {
+    #videos-grid.layout-remote-big,
+    #videos-grid.layout-remote-big-left {
       display: grid;
       grid-template-columns: 1fr;
     }
@@ -117,6 +118,23 @@
       }
     }
 
+    /* PiP à esquerda */
+    .pip-left {
+      position: absolute !important;
+      z-index: 30;
+      width: 11rem;
+      height: 7.5rem;
+      bottom: 0.75rem;
+      left: 0.75rem;
+      box-shadow: 0 20px 40px -12px rgba(0, 0, 0, 0.8);
+    }
+    @media (min-width: 1024px) {
+      .pip-left {
+        width: 14rem;
+        height: 9.5rem;
+      }
+    }
+
     #remote-card, #local-card {
       position: relative;
       min-height: 0;
@@ -124,6 +142,7 @@
     }
 
     #videos-grid.layout-remote-big #local-card,
+    #videos-grid.layout-remote-big-left #local-card,
     #videos-grid.layout-local-big #remote-card {
       position: absolute;
     }
@@ -368,7 +387,8 @@
     // Layouts disponíveis em telas grandes
     const LAYOUTS = [
       { id: 'grid',             label: 'Grade 2×1' },
-      { id: 'remote-big',       label: 'Remoto grande + PiP' },
+      { id: 'remote-big',       label: 'Remoto grande + PiP (direita)' },
+      { id: 'remote-big-left',  label: 'Remoto grande + PiP (esquerda)' },
       { id: 'remote-featured',  label: 'Remoto em destaque' },
       { id: 'local-big',        label: 'Local grande + PiP' },
       { id: 'stacked',          label: 'Empilhado' }
@@ -556,9 +576,16 @@
     const layoutLabel = document.getElementById('layout-label');
 
     function clearLayoutClasses() {
-      videosGrid.classList.remove('layout-grid', 'layout-remote-big', 'layout-remote-featured', 'layout-local-big', 'layout-stacked');
-      localCard.classList.remove('pip');
-      remoteCard.classList.remove('pip');
+      videosGrid.classList.remove(
+        'layout-grid',
+        'layout-remote-big',
+        'layout-remote-big-left',
+        'layout-remote-featured',
+        'layout-local-big',
+        'layout-stacked'
+      );
+      localCard.classList.remove('pip', 'pip-left');
+      remoteCard.classList.remove('pip', 'pip-left');
     }
 
     function applyLayout() {
@@ -569,6 +596,8 @@
 
       if (current.id === 'remote-big') {
         localCard.classList.add('pip');
+      } else if (current.id === 'remote-big-left') {
+        localCard.classList.add('pip-left');
       } else if (current.id === 'local-big') {
         remoteCard.classList.add('pip');
       }
