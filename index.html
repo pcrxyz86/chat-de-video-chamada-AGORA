@@ -37,11 +37,6 @@
       border: 1px solid rgba(255, 255, 255, 0.08);
     }
 
-    .captcha-box {
-      background: linear-gradient(120deg, rgba(99, 102, 241, 0.2), rgba(139, 92, 246, 0.25), rgba(16, 185, 129, 0.18));
-      border: 1px solid rgba(165, 180, 252, 0.25);
-    }
-
     .shake { animation: shakeAnim 0.42s ease-in-out; }
     @keyframes shakeAnim {
       0%, 100% { transform: translateX(0); }
@@ -71,7 +66,7 @@
       to { opacity: 1; transform: translateY(0); }
     }
 
-    /* Layouts do palco de vídeo */
+    /* ===== Layouts do palco de vídeo ===== */
     #videos-grid.layout-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -89,6 +84,20 @@
       display: grid;
       grid-template-columns: 1fr;
       grid-template-rows: 1fr 1fr;
+    }
+
+    /* Layout "Remoto em destaque": remoto ~75%, local ~25% ao lado (telas grandes) */
+    #videos-grid.layout-remote-featured {
+      display: grid;
+      grid-template-columns: 1fr;
+      grid-template-rows: 1fr 1fr;
+      gap: 0.75rem;
+    }
+    @media (min-width: 1024px) {
+      #videos-grid.layout-remote-featured {
+        grid-template-columns: 3fr 1fr;
+        grid-template-rows: 1fr;
+      }
     }
 
     /* PiP (picture-in-picture) */
@@ -114,7 +123,6 @@
       height: 100%;
     }
 
-    /* Em modo PiP o card flutuante não deve ocupar célula do grid */
     #videos-grid.layout-remote-big #local-card,
     #videos-grid.layout-local-big #remote-card {
       position: absolute;
@@ -136,11 +144,6 @@
         </div>
         <h1 class="text-2xl font-extrabold tracking-tight text-white">NexusMeet</h1>
         <p class="text-sm text-slate-400 mt-1">Chat de vídeo moderno com AgoraRTC</p>
-      </div>
-
-      <div class="grid grid-cols-2 p-1 rounded-2xl bg-slate-900/70 border border-white/5 mb-6">
-        <button id="tab-login" type="button" class="py-2 text-sm font-semibold rounded-xl bg-gradient-to-r from-indigo-500 to-violet-500 text-white shadow transition-all">Entrar</button>
-        <button id="tab-register" type="button" class="py-2 text-sm font-semibold rounded-xl text-slate-400 hover:text-white transition-all">Criar Conta</button>
       </div>
 
       <form id="login-form" class="space-y-4" novalidate>
@@ -198,31 +201,6 @@
                 <span class="text-lg leading-none">⚧</span>
               </div>
             </label>
-          </div>
-        </div>
-
-        <div id="captcha-wrapper" class="pt-0.5">
-          <div class="flex items-center justify-between mb-1">
-            <label for="captcha-input" class="text-[11px] font-semibold uppercase tracking-wider text-slate-300">CAPTCHA</label>
-            <span id="captcha-status" class="text-[11px] font-medium text-slate-400">Resolva</span>
-          </div>
-          <div class="captcha-box rounded-xl px-2.5 py-1.5 flex items-center justify-between gap-2">
-            <div class="flex items-center gap-1.5 shrink-0">
-              <span id="captcha-question" class="text-sm font-bold tracking-wider text-white select-none">7 + 5 = ?</span>
-              <button id="refresh-captcha" type="button" title="Gerar nova conta"
-                class="w-6 h-6 rounded-lg bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition">
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-                </svg>
-              </button>
-            </div>
-            <div class="relative w-20 shrink-0">
-              <input id="captcha-input" type="number" inputmode="numeric" placeholder="Resp."
-                class="w-full px-2.5 py-1 pr-6 rounded-lg bg-slate-900/75 border border-white/10 text-white placeholder-slate-500 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500/70 focus:border-indigo-400 transition" />
-              <span id="captcha-check" class="hidden absolute inset-y-0 right-1.5 flex items-center text-emerald-400">
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>
-              </span>
-            </div>
           </div>
         </div>
 
@@ -366,7 +344,7 @@
           </div>
 
           <div class="flex items-center justify-center">
-            <span id="layout-label" class="text-[11px] text-slate-400 font-medium">Layout: Grade</span>
+            <span id="layout-label" class="text-[11px] text-slate-400 font-medium">Layout: Grade 2×1</span>
           </div>
         </div>
       </section>
@@ -383,17 +361,17 @@
     let localVideo = null;
     let isMicMuted = false;
     let isCamOff = false;
-    let captchaAnswer = 0;
 
     let currentUser = { name: '', gender: 'Masculino' };
     const genderIcons = { 'Masculino': '♂️', 'Feminino': '♀️', 'Outro': '⚧️', 'Prefiro não informar': '🔒' };
 
     // Layouts disponíveis em telas grandes
     const LAYOUTS = [
-      { id: 'grid',       label: 'Grade 2×1' },
-      { id: 'remote-big', label: 'Remoto grande + PiP' },
-      { id: 'local-big',  label: 'Local grande + PiP' },
-      { id: 'stacked',    label: 'Empilhado' }
+      { id: 'grid',             label: 'Grade 2×1' },
+      { id: 'remote-big',       label: 'Remoto grande + PiP' },
+      { id: 'remote-featured',  label: 'Remoto em destaque' },
+      { id: 'local-big',        label: 'Local grande + PiP' },
+      { id: 'stacked',          label: 'Empilhado' }
     ];
     let layoutIndex = 0;
 
@@ -417,67 +395,11 @@
       }, 3200);
     }
 
-    // ==================== ABAS LOGIN ====================
-    const tabLogin = document.getElementById('tab-login');
-    const tabRegister = document.getElementById('tab-register');
-    const submitBtnText = document.getElementById('submit-btn-text');
-
-    tabLogin.addEventListener('click', () => {
-      tabLogin.className = 'py-2 text-sm font-semibold rounded-xl bg-gradient-to-r from-indigo-500 to-violet-500 text-white shadow transition-all';
-      tabRegister.className = 'py-2 text-sm font-semibold rounded-xl text-slate-400 hover:text-white transition-all';
-      submitBtnText.textContent = 'Entrar no Chat';
-    });
-    tabRegister.addEventListener('click', () => {
-      tabRegister.className = 'py-2 text-sm font-semibold rounded-xl bg-gradient-to-r from-indigo-500 to-violet-500 text-white shadow transition-all';
-      tabLogin.className = 'py-2 text-sm font-semibold rounded-xl text-slate-400 hover:text-white transition-all';
-      submitBtnText.textContent = 'Criar Conta e Entrar';
-    });
-
+    // ==================== TOGGLE SENHA ====================
     document.getElementById('toggle-password').addEventListener('click', () => {
       const p = document.getElementById('password-input');
       p.type = p.type === 'password' ? 'text' : 'password';
     });
-
-    // ==================== CAPTCHA ====================
-    const captchaQuestionEl = document.getElementById('captcha-question');
-    const captchaInputEl = document.getElementById('captcha-input');
-    const captchaStatusEl = document.getElementById('captcha-status');
-    const captchaCheckEl = document.getElementById('captcha-check');
-    const captchaWrapperEl = document.getElementById('captcha-wrapper');
-
-    function generateCaptcha() {
-      const isAddition = Math.random() > 0.35;
-      let a = Math.floor(Math.random() * 12) + 2;
-      let b = Math.floor(Math.random() * 9) + 1;
-      if (!isAddition && b > a) [a, b] = [b, a];
-      captchaAnswer = isAddition ? a + b : a - b;
-      captchaQuestionEl.textContent = `${a} ${isAddition ? '+' : '−'} ${b} = ?`;
-      captchaInputEl.value = '';
-      captchaCheckEl.classList.add('hidden');
-      captchaStatusEl.textContent = 'Resolva para entrar';
-      captchaStatusEl.className = 'text-xs font-medium text-slate-400';
-      captchaInputEl.classList.remove('border-emerald-400', 'border-rose-400');
-    }
-
-    document.getElementById('refresh-captcha').addEventListener('click', generateCaptcha);
-
-    captchaInputEl.addEventListener('input', () => {
-      const val = parseInt(captchaInputEl.value, 10);
-      if (val === captchaAnswer) {
-        captchaCheckEl.classList.remove('hidden');
-        captchaStatusEl.textContent = 'Correto!';
-        captchaStatusEl.className = 'text-xs font-semibold text-emerald-400';
-        captchaInputEl.classList.add('border-emerald-400');
-        captchaInputEl.classList.remove('border-rose-400');
-      } else {
-        captchaCheckEl.classList.add('hidden');
-        captchaStatusEl.textContent = 'Resolva para entrar';
-        captchaStatusEl.className = 'text-xs font-medium text-slate-400';
-        captchaInputEl.classList.remove('border-emerald-400');
-      }
-    });
-
-    generateCaptcha();
 
     // ==================== LOGIN SUBMIT ====================
     document.getElementById('login-form').addEventListener('submit', (e) => {
@@ -485,21 +407,9 @@
       const username = document.getElementById('username-input').value.trim();
       const password = document.getElementById('password-input').value.trim();
       const gender = document.querySelector('input[name="gender"]:checked').value;
-      const captchaVal = parseInt(captchaInputEl.value, 10);
 
       if (username.length < 2) { showToast('Digite um nome de usuário válido.', 'error'); return; }
       if (password.length < 3) { showToast('A senha deve ter pelo menos 3 caracteres.', 'error'); return; }
-
-      if (captchaVal !== captchaAnswer) {
-        captchaWrapperEl.classList.remove('shake');
-        void captchaWrapperEl.offsetWidth;
-        captchaWrapperEl.classList.add('shake');
-        captchaStatusEl.textContent = 'Resposta incorreta!';
-        captchaStatusEl.className = 'text-xs font-semibold text-rose-400';
-        captchaInputEl.classList.add('border-rose-400');
-        showToast('CAPTCHA incorreto.', 'error');
-        return;
-      }
 
       currentUser = { name: username, gender };
       document.getElementById('header-username').textContent = currentUser.name;
@@ -519,7 +429,6 @@
       await leaveAll(true);
       document.getElementById('app-screen').classList.add('hidden');
       document.getElementById('login-screen').classList.remove('hidden');
-      generateCaptcha();
       showToast('Você saiu da sala.', 'info');
     });
 
@@ -647,7 +556,7 @@
     const layoutLabel = document.getElementById('layout-label');
 
     function clearLayoutClasses() {
-      videosGrid.classList.remove('layout-grid', 'layout-remote-big', 'layout-local-big', 'layout-stacked');
+      videosGrid.classList.remove('layout-grid', 'layout-remote-big', 'layout-remote-featured', 'layout-local-big', 'layout-stacked');
       localCard.classList.remove('pip');
       remoteCard.classList.remove('pip');
     }
@@ -666,7 +575,6 @@
 
       layoutLabel.textContent = `Layout: ${current.label}`;
 
-      // Reposiciona os vídeos após mudança de layout
       if (localVideo) localVideo.play("local-video");
     }
 
@@ -676,7 +584,6 @@
       showToast(`Layout: ${LAYOUTS[layoutIndex].label}`, 'info');
     });
 
-    // Aplica layout inicial
     applyLayout();
 
     document.getElementById('btn-leave').addEventListener('click', () => leaveAll(false));
