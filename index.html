@@ -52,7 +52,6 @@
       transition: transform 0.25s ease;
     }
 
-    /* Ajuste suave ao passar o mouse sobre o card */
     .video-card:hover video {
       transform: scale(1.06);
     }
@@ -63,13 +62,14 @@
       to { opacity: 1; transform: translateY(0); }
     }
 
-    /* ===== Palco fixo 640×480 ===== */
+    /* ===== Palco padrão 640×480 ===== */
     #videos-grid {
       display: grid;
       grid-template-columns: 640px 640px;
       gap: 0.75rem;
       justify-content: center;
       align-items: start;
+      transition: all 0.25s ease;
     }
 
     .video-card {
@@ -83,24 +83,42 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      transition: box-shadow 0.25s ease;
+      transition: box-shadow 0.25s ease, width 0.25s ease, height 0.25s ease;
     }
 
     .video-card:hover {
       box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.45), 0 20px 40px -12px rgba(0, 0, 0, 0.8);
     }
 
-    /* Em telas menores que 2×640, empilha e reduz proporcionalmente */
+    /* ===== Modo Tela Maior ===== */
+    #videos-grid.big-screen {
+      grid-template-columns: 1fr 1fr;
+      width: 100%;
+    }
+    #videos-grid.big-screen .video-card {
+      width: 100%;
+      height: auto;
+      aspect-ratio: 4 / 3;
+    }
+
+    /* Responsivo: abaixo de 1320px empilha no modo padrão */
     @media (max-width: 1320px) {
-      #videos-grid {
+      #videos-grid:not(.big-screen) {
         grid-template-columns: 1fr;
       }
-      .video-card {
+      #videos-grid:not(.big-screen) .video-card {
         width: 100%;
         max-width: 640px;
         height: auto;
         aspect-ratio: 4 / 3;
         justify-self: center;
+      }
+    }
+
+    /* Em telas pequenas, o modo big-screen também empilha */
+    @media (max-width: 900px) {
+      #videos-grid.big-screen {
+        grid-template-columns: 1fr;
       }
     }
   </style>
@@ -227,14 +245,21 @@
 
     <section class="flex-1 flex flex-col gap-3 min-h-[520px]">
       <div class="glass-card rounded-2xl p-3 sm:p-4">
-        <div class="flex flex-col sm:flex-row sm:items-center gap-2.5">
+        <div class="flex flex-col sm:flex-row sm:items-center gap-2.5 flex-wrap">
           <div class="flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-900/60 border border-white/10 text-xs text-slate-300 shrink-0">
             <span class="w-2 h-2 rounded-full bg-indigo-400"></span>
             <span>Canal: <strong class="text-white font-semibold">chat-topp</strong></span>
           </div>
           <button id="join-btn" type="button" onclick="join()"
-            class="flex-1 py-2.5 px-5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-white font-semibold text-xs sm:text-sm shadow-lg shadow-emerald-500/25 active:scale-[0.98] transition flex items-center justify-center gap-1.5">
+            class="flex-1 min-w-[120px] py-2.5 px-5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-white font-semibold text-xs sm:text-sm shadow-lg shadow-emerald-500/25 active:scale-[0.98] transition flex items-center justify-center gap-1.5">
             <span>Conectar</span>
+          </button>
+          <button id="disconnect-btn" type="button" onclick="leaveAll(false)"
+            class="py-2.5 px-4 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-400/40 text-rose-100 font-semibold text-xs sm:text-sm transition flex items-center justify-center gap-1.5 shrink-0">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M16 8l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2M5 3a2 2 0 00-2 2v1c0 8.284 6.716 15 15 15h1a2 2 0 002-2v-3.28a1 1 0 00-.684-.948l-4.493-1.498a1 1 0 00-1.21.502l-1.13 2.257a11.042 11.042 0 01-5.516-5.517l2.257-1.128a1 1 0 00.502-1.21L9.228 3.683A1 1 0 008.279 3H5z" />
+            </svg>
+            <span>Desconectar</span>
           </button>
           <button id="copy-link-btn" type="button" title="Copiar link de compartilhamento"
             class="py-2.5 px-4 rounded-xl bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-400/40 text-indigo-100 font-semibold text-xs sm:text-sm transition flex items-center justify-center gap-1.5 shrink-0">
@@ -306,6 +331,18 @@
               </svg>
             </button>
 
+            <button id="btn-size" type="button" title="Alternar tela maior"
+              class="w-11 h-11 rounded-full bg-slate-700/80 hover:bg-indigo-500/80 text-white flex items-center justify-center transition active:scale-95">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
+              </svg>
+            </button>
+
+            <button id="btn-hd" type="button" title="Alternar qualidade HD (720p)"
+              class="w-11 h-11 rounded-full bg-slate-700/80 hover:bg-emerald-500/80 text-white flex items-center justify-center transition active:scale-95">
+              <span id="hd-label" class="text-[10px] font-bold">480p</span>
+            </button>
+
             <button id="btn-leave" type="button" title="Desconectar"
               class="w-12 h-11 rounded-full bg-rose-600 hover:bg-rose-500 text-white flex items-center justify-center shadow-lg shadow-rose-600/35 transition active:scale-95">
               <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
@@ -332,6 +369,8 @@
     let localVideo = null;
     let isMicMuted = false;
     let isCamOff = false;
+    let isBigScreen = false;
+    let isHD = false;
     let autoJoinAttempted = false;
     let currentToken = '';
 
@@ -478,7 +517,7 @@
           AEC: true, AGC: true, ANS: true
         });
         localVideo = await AgoraRTC.createCameraVideoTrack({
-          encoderConfig: "480p_1",
+          encoderConfig: isHD ? "720p_1" : "480p_1",
           optimizationMode: "motion"
         });
 
@@ -541,6 +580,37 @@
       isCamOff = !isCamOff;
       await localVideo.setEnabled(!isCamOff);
       updateMediaIcons();
+    });
+
+    // ==================== TELA MAIOR ====================
+    const videosGrid = document.getElementById('videos-grid');
+
+    document.getElementById('btn-size').addEventListener('click', () => {
+      isBigScreen = !isBigScreen;
+      videosGrid.classList.toggle('big-screen', isBigScreen);
+      showToast(isBigScreen ? 'Tela maior ativada' : 'Tamanho padrão 640×480', 'info');
+    });
+
+    // ==================== HD / 480p ====================
+    const hdLabel = document.getElementById('hd-label');
+
+    document.getElementById('btn-hd').addEventListener('click', async () => {
+      isHD = !isHD;
+      hdLabel.textContent = isHD ? 'HD' : '480p';
+      document.getElementById('btn-hd').classList.toggle('bg-emerald-600/80', isHD);
+
+      if (!localVideo) {
+        showToast(`Qualidade definida: ${isHD ? 'HD (720p)' : '480p'}. Conecte para aplicar.`, 'info');
+        return;
+      }
+
+      try {
+        await localVideo.setEncoderConfiguration(isHD ? '720p_1' : '480p_1');
+        showToast(`Qualidade alterada para ${isHD ? 'HD (720p)' : '480p'}`, 'success');
+      } catch (err) {
+        console.error(err);
+        showToast('Não foi possível alterar a qualidade.', 'error');
+      }
     });
 
     document.getElementById('btn-leave').addEventListener('click', () => leaveAll(false));
