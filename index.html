@@ -87,7 +87,6 @@
       grid-template-rows: 1fr 1fr;
     }
 
-    /* Layout "Remoto em destaque": remoto ~75%, local ~25% ao lado (telas grandes) */
     #videos-grid.layout-remote-featured {
       display: grid;
       grid-template-columns: 1fr;
@@ -101,7 +100,6 @@
       }
     }
 
-    /* PiP (picture-in-picture) */
     .pip {
       position: absolute !important;
       z-index: 30;
@@ -118,7 +116,6 @@
       }
     }
 
-    /* PiP à esquerda */
     .pip-left {
       position: absolute !important;
       z-index: 30;
@@ -283,6 +280,13 @@
               class="py-2.5 px-5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-white font-semibold text-xs sm:text-sm shadow-lg shadow-emerald-500/25 active:scale-[0.98] transition flex items-center justify-center gap-1.5 shrink-0">
               <span>Conectar</span>
             </button>
+            <button id="copy-link-btn" type="button" title="Copiar link de compartilhamento"
+              class="py-2.5 px-4 rounded-xl bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-400/40 text-indigo-100 font-semibold text-xs sm:text-sm transition flex items-center justify-center gap-1.5 shrink-0">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+              </svg>
+              <span>Copiar link</span>
+            </button>
           </div>
         </div>
 
@@ -371,20 +375,26 @@
   </main>
 
   <script>
-    // ==================== ESTADO GLOBAL ====================
+    // ==================== CONFIGURAÇÃO ====================
     const AGORA_APP_ID = 'c95d359848b54f5e95b8ac9c5c5a7065';
     const AGORA_CHANNEL = 'chat-topp';
 
+    // >>> TROQUE O TOKEN AQUI NO GITHUB QUANDO EXPIRAR <<<
+    // Cole o Token Temporário gerado no Console do Agora.
+    // Se o projeto NÃO usa autenticação por Token, deixe vazio: ''
+    const AGORA_TOKEN = '';
+
+    // ==================== ESTADO GLOBAL ====================
     let client = null;
     let localAudio = null;
     let localVideo = null;
     let isMicMuted = false;
     let isCamOff = false;
+    let autoJoinAttempted = false;
 
     let currentUser = { name: '', gender: 'Masculino' };
     const genderIcons = { 'Masculino': '♂️', 'Feminino': '♀️', 'Outro': '⚧️', 'Prefiro não informar': '🔒' };
 
-    // Layouts disponíveis em telas grandes
     const LAYOUTS = [
       { id: 'grid',             label: 'Grade 2×1' },
       { id: 'remote-big',       label: 'Remoto grande + PiP (direita)' },
@@ -442,6 +452,13 @@
       appScreen.classList.add('fade-in-up');
 
       showToast(`Olá, ${currentUser.name}!`, 'success');
+
+      // Se veio de um link compartilhado, conecta automaticamente
+      if (autoJoinAttempted === false && window.__pendingAutoJoin) {
+        autoJoinAttempted = true;
+        window.__pendingAutoJoin = false;
+        setTimeout(() => join(), 300);
+      }
     });
 
     // ==================== LOGOUT ====================
@@ -591,7 +608,6 @@
     function applyLayout() {
       clearLayoutClasses();
       const current = LAYOUTS[layoutIndex];
-
       videosGrid.classList.add(`layout-${current.id}`);
 
       if (current.id === 'remote-big') {
@@ -603,7 +619,6 @@
       }
 
       layoutLabel.textContent = `Layout: ${current.label}`;
-
       if (localVideo) localVideo.play("local-video");
     }
 
@@ -616,6 +631,64 @@
     applyLayout();
 
     document.getElementById('btn-leave').addEventListener('click', () => leaveAll(false));
+
+    // ==================== LINK DE COMPARTILHAMENTO ====================
+    function encodeToken(t) {
+      try { return btoa(t); } catch { return ''; }
+    }
+    function decodeToken(b64) {
+      try { return atob(b64); } catch { return ''; }
+    }
+
+    function buildShareLink() {
+      const tokenValue = document.getElementById('token').value.trim();
+      const url = new URL(window.location.href);
+      url.searchParams.set('channel', AGORA_CHANNEL);
+      if (tokenValue) url.searchParams.set('token', encodeToken(tokenValue));
+      return url.toString();
+    }
+
+    document.getElementById('copy-link-btn').addEventListener('click', async () => {
+      const link = buildShareLink();
+      try {
+        await navigator.clipboard.writeText(link);
+        showToast('Link copiado!', 'success');
+      } catch {
+        // Fallback para navegadores sem clipboard API
+        const ta = document.createElement('textarea');
+        ta.value = link;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+        showToast('Link copiado!', 'success');
+      }
+    });
+
+    // ==================== LEITURA DA URL AO CARREGAR ====================
+    (function initFromUrl() {
+      const params = new URLSearchParams(window.location.search);
+      const tokenParam = params.get('token');
+      const channelParam = params.get('channel');
+
+      // Preenche o campo de token se veio na URL
+      if (tokenParam) {
+        const decoded = decodeToken(tokenParam);
+        if (decoded) {
+          document.getElementById('token').value = decoded;
+        }
+      }
+
+      // Se o token no código estiver preenchido e o campo estiver vazio, usa o do código
+      if (!document.getElementById('token').value && AGORA_TOKEN) {
+        document.getElementById('token').value = AGORA_TOKEN;
+      }
+
+      // Se veio de link compartilhado, marca para auto-conectar após o login
+      if (tokenParam || channelParam) {
+        window.__pendingAutoJoin = true;
+      }
+    })();
   </script>
 </body>
 </html>
