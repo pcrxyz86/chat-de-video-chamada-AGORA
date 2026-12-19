@@ -9,7 +9,6 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://download.agora.io/sdk/release/AgoraRTC_N-4.20.0.js"></script>
-  <script src="https://download.agora.io/sdk/release/AgoraRTM_N-1.5.0.js"></script>
 
   <script>
     tailwind.config = {
@@ -19,7 +18,6 @@
   </script>
 
   <style>
-    /* Fundo estático leve (sem animação de blur) */
     body {
       font-family: 'Inter', system-ui, sans-serif;
       background: radial-gradient(circle at top left, #1e1b4b 0%, #0f172a 45%, #020617 100%);
@@ -28,7 +26,6 @@
       overflow-x: hidden;
     }
 
-    /* Glassmorphism sem backdrop-filter pesado (usa fundo sólido translúcido) */
     .glass-card {
       background: rgba(15, 23, 42, 0.78);
       border: 1px solid rgba(255, 255, 255, 0.09);
@@ -54,26 +51,10 @@
       80% { transform: translateX(5px); }
     }
 
-    .bubble-sent {
-      background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
-      border-radius: 18px 18px 4px 18px;
-    }
-    .bubble-received {
-      background: rgba(51, 65, 85, 0.75);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 18px 18px 18px 4px;
-    }
-    .bubble-system {
-      background: rgba(16, 185, 129, 0.14);
-      border: 1px solid rgba(16, 185, 129, 0.28);
-      border-radius: 16px;
-    }
-
     .custom-scroll::-webkit-scrollbar { width: 6px; }
     .custom-scroll::-webkit-scrollbar-track { background: transparent; }
     .custom-scroll::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.28); border-radius: 9999px; }
 
-    /* Vídeos: sem transições pesadas */
     #local-video > div,
     #remote-video > div {
       width: 100% !important;
@@ -340,44 +321,6 @@
           </div>
         </div>
       </section>
-
-      <!-- CHAT -->
-      <aside class="lg:col-span-4 glass-card rounded-3xl flex flex-col overflow-hidden h-[460px] lg:h-auto lg:min-h-[520px]">
-        <div class="px-4 py-3.5 border-b border-white/10 flex items-center justify-between bg-slate-900/40">
-          <div class="flex items-center gap-2.5">
-            <span class="relative flex h-2.5 w-2.5">
-              <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
-            </span>
-            <div>
-              <h3 class="text-sm font-bold text-white leading-none">Chat da Sala</h3>
-              <p class="text-[11px] text-slate-400 mt-0.5">Mensagens em tempo real</p>
-            </div>
-          </div>
-          <span class="px-2.5 py-1 rounded-full bg-white/5 border border-white/10 text-[10px] font-semibold uppercase tracking-wider text-slate-300">Online</span>
-        </div>
-
-        <div id="chat-messages" class="flex-1 overflow-y-auto custom-scroll p-4 space-y-3"></div>
-
-        <div class="px-3 pt-2 flex items-center gap-1.5 overflow-x-auto">
-          <button type="button" class="emoji-btn px-2 py-1 rounded-lg hover:bg-white/10 text-sm transition" data-emoji="👋">👋</button>
-          <button type="button" class="emoji-btn px-2 py-1 rounded-lg hover:bg-white/10 text-sm transition" data-emoji="😄">😄</button>
-          <button type="button" class="emoji-btn px-2 py-1 rounded-lg hover:bg-white/10 text-sm transition" data-emoji="👍">👍</button>
-          <button type="button" class="emoji-btn px-2 py-1 rounded-lg hover:bg-white/10 text-sm transition" data-emoji="🔥">🔥</button>
-          <button type="button" class="emoji-btn px-2 py-1 rounded-lg hover:bg-white/10 text-sm transition" data-emoji="🎉">🎉</button>
-          <button type="button" class="emoji-btn px-2 py-1 rounded-lg hover:bg-white/10 text-sm transition" data-emoji="❤️">❤️</button>
-        </div>
-
-        <form id="chat-form" class="p-3 pt-2 flex items-center gap-2">
-          <input id="chat-input" type="text" placeholder="Escreva uma mensagem..." autocomplete="off"
-            class="flex-1 px-4 py-2.5 rounded-full bg-slate-900/75 border border-white/10 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/70 transition" />
-          <button type="submit" aria-label="Enviar"
-            class="w-10 h-10 rounded-full bg-gradient-to-r from-indigo-500 to-violet-500 hover:from-indigo-400 hover:to-violet-400 text-white flex items-center justify-center shadow-lg shadow-indigo-500/30 active:scale-95 transition shrink-0">
-            <svg class="w-4 h-4 translate-x-[1px]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z" />
-            </svg>
-          </button>
-        </form>
-      </aside>
     </div>
   </main>
 
@@ -387,15 +330,12 @@
     const AGORA_CHANNEL = 'chat-topp';
 
     let client = null;
-    let rtmClient = null;
-    let rtmChannel = null;
     let localAudio = null;
     let localVideo = null;
     let isMicMuted = false;
     let isCamOff = false;
     let isGridLayout = true;
     let captchaAnswer = 0;
-    let scrollThrottle = false;
 
     let currentUser = { name: '', gender: 'Masculino' };
     const genderIcons = { 'Masculino': '♂️', 'Feminino': '♀️', 'Outro': '⚧️', 'Prefiro não informar': '🔒' };
@@ -514,9 +454,6 @@
       appScreen.classList.remove('hidden');
       appScreen.classList.add('fade-in-up');
 
-      document.getElementById('chat-messages').innerHTML = '';
-      appendMessage({ sender: 'Sistema', text: `Bem-vindo(a), ${currentUser.name}! Conecte-se ao canal "${AGORA_CHANNEL}".`, type: 'system' });
-
       showToast(`Olá, ${currentUser.name}!`, 'success');
     });
 
@@ -527,65 +464,6 @@
       document.getElementById('login-screen').classList.remove('hidden');
       generateCaptcha();
       showToast('Você saiu da sala.', 'info');
-    });
-
-    // ==================== CHAT ====================
-    const chatMessagesEl = document.getElementById('chat-messages');
-    const chatForm = document.getElementById('chat-form');
-    const chatInput = document.getElementById('chat-input');
-
-    function getCurrentTime() {
-      return new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
-    }
-
-    function escapeHtml(str) {
-      return str.replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
-    }
-
-    function appendMessage({ sender, text, type = 'sent' }) {
-      const wrapper = document.createElement('div');
-      const time = getCurrentTime();
-
-      if (type === 'system') {
-        wrapper.className = 'flex justify-center';
-        wrapper.innerHTML = `<div class="bubble-system px-3.5 py-2 text-xs text-emerald-100 text-center max-w-[92%]"><p class="leading-relaxed">${escapeHtml(text)}</p><span class="block text-[10px] text-emerald-300/70 mt-1">${time}</span></div>`;
-      } else if (type === 'sent') {
-        wrapper.className = 'flex flex-col items-end';
-        wrapper.innerHTML = `<span class="text-[10px] text-slate-400 mb-1 mr-1">${escapeHtml(sender)} • ${time}</span><div class="bubble-sent px-3.5 py-2.5 text-sm text-white max-w-[85%] break-words">${escapeHtml(text)}</div>`;
-      } else {
-        wrapper.className = 'flex flex-col items-start';
-        wrapper.innerHTML = `<span class="text-[10px] text-slate-400 mb-1 ml-1">${escapeHtml(sender)} • ${time}</span><div class="bubble-received px-3.5 py-2.5 text-sm text-slate-100 max-w-[85%] break-words">${escapeHtml(text)}</div>`;
-      }
-
-      chatMessagesEl.appendChild(wrapper);
-
-      // Throttle scroll
-      if (!scrollThrottle) {
-        scrollThrottle = true;
-        chatMessagesEl.scrollTop = chatMessagesEl.scrollHeight;
-        setTimeout(() => { scrollThrottle = false; }, 100);
-      }
-    }
-
-    chatForm.addEventListener('submit', (e) => {
-      e.preventDefault();
-      const text = chatInput.value.trim();
-      if (!text) return;
-
-      // Enviar via RTM se disponível
-      if (rtmChannel) {
-        rtmChannel.sendMessage({ text: JSON.stringify({ sender: currentUser.name || 'Anônimo', text }) }).catch(() => {});
-      }
-
-      appendMessage({ sender: currentUser.name || 'Você', text, type: 'sent' });
-      chatInput.value = '';
-    });
-
-    document.querySelectorAll('.emoji-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        chatInput.value += btn.dataset.emoji;
-        chatInput.focus();
-      });
     });
 
     // ==================== AGORA RTC ====================
@@ -614,7 +492,6 @@
       try {
         showToast('Conectando ao canal...', 'info');
 
-        // Cliente RTC
         client = AgoraRTC.createClient({ mode: "rtc", codec: "vp8" });
 
         client.on("user-published", async (user, mediaType) => {
@@ -636,13 +513,12 @@
 
         await client.join(AGORA_APP_ID, AGORA_CHANNEL, token, null);
 
-        // Áudio e vídeo com configurações otimizadas (menor carga)
         localAudio = await AgoraRTC.createMicrophoneAudioTrack({
           encoderConfig: "speech_standard",
           AEC: true, AGC: true, ANS: true
         });
         localVideo = await AgoraRTC.createCameraVideoTrack({
-          encoderConfig: "480p_1", // 640x480 @ 15fps — leve
+          encoderConfig: "480p_1",
           optimizationMode: "motion"
         });
 
@@ -655,11 +531,7 @@
         isCamOff = false;
         updateMediaIcons();
         updateConnectionUI(true);
-        appendMessage({ sender: 'Sistema', text: `Você entrou no canal "${AGORA_CHANNEL}".`, type: 'system' });
         showToast(`Conectado ao canal "${AGORA_CHANNEL}"!`, 'success');
-
-        // Iniciar RTM (chat em tempo real)
-        startRTM(token);
 
       } catch (err) {
         console.error(err);
@@ -668,46 +540,8 @@
       }
     }
 
-    // ==================== AGORA RTM (CHAT TEMPO REAL) ====================
-    async function startRTM(token) {
-      try {
-        if (typeof AgoraRTM === 'undefined') {
-          console.warn('AgoraRTM SDK não carregado — chat será local.');
-          return;
-        }
-        rtmClient = AgoraRTM.createInstance(AGORA_APP_ID);
-        await rtmClient.login({ uid: String(Date.now()), token });
-
-        rtmChannel = rtmClient.createChannel(AGORA_CHANNEL);
-        await rtmChannel.join();
-
-        rtmChannel.on('ChannelMessage', (message, memberId) => {
-          try {
-            const data = JSON.parse(message.text);
-            appendMessage({ sender: data.sender, text: data.text, type: 'received' });
-          } catch {
-            appendMessage({ sender: 'Outro', text: message.text, type: 'received' });
-          }
-        });
-
-        rtmClient.on('ConnectionStateChanged', (state) => {
-          console.log('RTM state:', state);
-        });
-      } catch (err) {
-        console.warn('RTM falhou, chat fica local:', err);
-      }
-    }
-
     async function leaveAll(silent = false) {
       try {
-        if (rtmChannel) {
-          try { await rtmChannel.leave(); } catch {}
-          rtmChannel = null;
-        }
-        if (rtmClient) {
-          try { await rtmClient.logout(); } catch {}
-          rtmClient = null;
-        }
         if (localAudio) { localAudio.stop(); localAudio.close(); localAudio = null; }
         if (localVideo) { localVideo.stop(); localVideo.close(); localVideo = null; }
         if (client) { await client.leave(); client = null; }
@@ -717,7 +551,6 @@
         updateConnectionUI(false);
 
         if (!silent) {
-          appendMessage({ sender: 'Sistema', text: 'Você desconectou da chamada.', type: 'system' });
           showToast('Chamada encerrada.', 'info');
         }
       } catch (err) {
